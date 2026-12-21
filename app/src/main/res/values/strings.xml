@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Roxy Chat</string>
+    <string name="brand_tagline">Your Chats. Your Privacy. Your ROXY CHAT.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="tab_chats">Chats</string>
+    <string name="tab_updates">Updates</string>
+    <string name="tab_communities">Communities</string>
+    <string name="tab_calls">Calls</string>
+    <string name="tab_settings">Settings</string>
+    <string name="e2ee_badge">End-to-end encrypted</string>
+    <string name="admin_privacy_notice">Admins cannot read private end-to-end encrypted messages.</string>
+</resources>

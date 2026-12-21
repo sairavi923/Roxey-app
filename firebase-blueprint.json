@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly minimal non-PII user settings and encryption identity stored under users/{userId}",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "roxyId": { "type": "string", "description": "Unique Roxy Chat handle" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "bio": { "type": "string", "description": "Short profile bio" },
+        "avatarColorHex": { "type": "string", "description": "Hex color for avatar badge" },
+        "publicKeyBase64": { "type": "string", "description": "ECDH P-256 X.509 public key encoded in Base64" },
+        "onlineStatus": { "type": "string", "enum": ["ONLINE", "AWAY", "HIDDEN"] },
+        "showLastSeen": { "type": "boolean" },
+        "showProfilePhoto": { "type": "boolean" },
+        "showReadReceipts": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Write via FieldValue.serverTimestamp()" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable; write via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Write via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "roxyId", "displayName", "avatarColorHex", "publicKeyBase64", "onlineStatus", "showLastSeen", "showProfilePhoto", "showReadReceipts", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII and privacy preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "countryCode": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "twoStepEnabled": { "type": "boolean" },
+        "hideNotificationPreviews": { "type": "boolean" },
+        "disappearingDefaultSeconds": { "type": "integer" },
+        "wallpaperKey": { "type": "string", "enum": ["OBSIDIAN", "AURORA", "MINIMAL"] },
+        "darkModeEnabled": { "type": "boolean" },
+        "appLockEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "twoStepEnabled", "hideNotificationPreviews", "disappearingDefaultSeconds", "wallpaperKey", "darkModeEnabled", "appLockEnabled", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Opt-in searchable directory entry without PII for E2EE peer key discovery",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roxyId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "onlineStatus": { "type": "string", "enum": ["ONLINE", "AWAY", "HIDDEN"] },
+        "searchable": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roxyId", "displayName", "avatarColorHex", "publicKeyBase64", "onlineStatus", "searchable", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Active signed-in device session under a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string", "enum": ["ANDROID", "WEB", "DESKTOP"] },
+        "currentDevice": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "platform", "currentDevice", "lastActiveAt", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Blocked user entry owned by the blocker",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "blockedName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "blockedUserId", "blockedName", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct or group conversation metadata with no plaintext message body",
+      "type": "object",
+      "properties": {
+        "conversationType": { "type": "string", "enum": ["DIRECT", "GROUP"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "lastMessageLabel": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "disappearingSeconds": { "type": "integer" },
+        "onlyAdminsCanMessage": { "type": "boolean" },
+        "typingUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationType", "title", "description", "avatarColorHex", "memberUids", "adminUids", "createdBy", "lastMessageLabel", "lastMessageSenderId", "disappearingSeconds", "onlyAdminsCanMessage", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message payload stored inside a conversation",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["TEXT", "VOICE", "MEDIA", "FILE", "SYSTEM"] },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "encryptionAlgorithm": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "mediaMeta": { "type": "string" },
+        "replyToMessageId": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "forwarded": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "starredBy": { "type": "array" },
+        "readBy": { "type": "array" },
+        "reactions": { "type": "array" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "memberUids", "messageType", "ciphertext", "iv", "encryptionAlgorithm", "keyFingerprint", "forwarded", "edited", "deleted", "starredBy", "readBy", "reactions", "createdAt", "updatedAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "24-hour status story update",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorColorHex": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["TEXT", "IMAGE"] },
+        "text": { "type": "string" },
+        "backgroundHex": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS"] },
+        "viewerUids": { "type": "array" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "authorColorHex", "contentType", "text", "backgroundHex", "privacy", "viewerUids", "expiresAtMs", "createdAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "Topic community hub with announcements and members",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "announcementText": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "INVITE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "category", "avatarColorHex", "creatorId", "memberUids", "announcementText", "visibility", "createdAt", "updatedAt"]
+    },
+    "CallLog": {
+      "title": "CallLog",
+      "description": "User-scoped voice/video call history entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "peerUserId": { "type": "string" },
+        "peerName": { "type": "string" },
+        "peerColorHex": { "type": "string" },
+        "callType": { "type": "string", "enum": ["VOICE", "VIDEO", "GROUP_VIDEO"] },
+        "direction": { "type": "string", "enum": ["OUTGOING", "INCOMING", "MISSED"] },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "peerUserId", "peerName", "peerColorHex", "callType", "direction", "durationSeconds", "createdAt"]
+    },
+    "AbuseReport": {
+      "title": "AbuseReport",
+      "description": "Moderation report without private encrypted message contents",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedName": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "ACTIONED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reportedName", "reason", "details", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Owner-isolated profile and public encryption key metadata"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "UserPrivateInfo" },
+      "description": "Owner-only PII and privacy preferences"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "DeviceSession" },
+      "description": "Active multi-device sessions"
+    },
+    "/users/{userId}/blocked/{blockedUserId}": {
+      "schema": { "$ref": "BlockedUser" },
+      "description": "Blocked contacts list"
+    },
+    "/users/{userId}/calls/{callId}": {
+      "schema": { "$ref": "CallLog" },
+      "description": "Voice and video call history"
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "DirectoryEntry" },
+      "description": "Opt-in non-PII user directory for starting E2EE chats"
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "Conversation" },
+      "description": "1:1 private chats and group chats"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "EncryptedMessage" },
+      "description": "End-to-end encrypted message documents with denormalized memberUids"
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "StatusUpdate" },
+      "description": "24-hour status updates"
+    },
+    "/communities/{communityId}": {
+      "schema": { "$ref": "Community" },
+      "description": "Public and invite-only communities"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "AbuseReport" },
+      "description": "Abuse and spam moderation reports"
+    }
+  }
+}
